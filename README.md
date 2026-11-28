@@ -2,57 +2,73 @@
 
 Desenvolvimento de um pipeline de Machine Learning para identificar ambientes ocupados ou desocupados a partir de dados de sensores IoT, utilizando algoritmos de classificação KNN e Árvore de Decisão, com foco em automação predial e eficiência energética.
 
+## Problema
+Um complexo industrial com sensores IoT precisa identificar se salas e escritórios estão ocupados (`1`) ou desocupados (`0`), para apoiar o desligamento de ar-condicionado e iluminação e reduzir custos com energia. Este projeto é um notebook de análise e modelagem e não aciona equipamentos.
 
-## Fluxo do projeto
+## Base de dados
+Occupancy Detection Dataset (UCI), em um único arquivo com 20.560 registros: `data/raw/occupancy_completo.csv`.
+Variáveis: `Temperature`, `Humidity`, `Light`, `CO2`, `HumidityRatio` e o alvo `Occupancy`. A coluna `date` não é usada na modelagem.
 
-### 1. Preparação do ambiente
-- Criar o ambiente virtual (`venv`).
-- Organizar as pastas do projeto.
+## Tecnologias
+Python, Jupyter Notebook, pandas, Matplotlib, Seaborn, scikit-learn, Git e GitHub.
 
-### 2. Importação dos dados
-- Importar o arquivo CSV.
+## Planejamento inicial
+1. **Preparação do ambiente:** criar o `venv` e organizar as pastas.
+2. **Importação dos dados:** importar o arquivo CSV.
+3. **Leitura e verificação:** usar `info()`, `describe()` e `shape`.
+4. **Limpeza:** tratar duplicados, nulos e outliers.
+5. **Análise exploratória:** criar no mínimo 3 gráficos.
+6. **Feature Engineering:** criar uma nova variável numérica.
+7. **Separação das variáveis:** `X` (preditoras) e `y` (alvo).
+8. **Divisão dos dados:** 80% para treino e 20% para teste.
+9. **Escalonamento:** `StandardScaler` somente no KNN, com `fit_transform` no treino e `transform` no teste.
+10. **Modelagem:** treinar e testar KNN e Árvore de Decisão.
+11. **Ajuste de hiperparâmetros:** ajustar os dois modelos e comparar as acurácias.
+12. **Análise de overfitting:** comparar as acurácias de treino e teste. Treino muito acima do teste indica overfitting.
+13. **Escolha do modelo:** escolher com base nos dados de teste.
 
-### 3. Leitura e verificação
-- Ler e inspecionar os dados com `info()` e `describe()`.
-- Verificar as dimensões com `shape`.
+> No notebook, a análise exploratória foi feita antes da limpeza, seguindo as fases do documento do projeto.
 
-### 4. Limpeza dos dados
-- Tratar duplicados.
-- Tratar valores nulos.
-- Tratar *outliers*.
+## Implementação
+- **Limpeza:** não houve duplicados nem nulos. Os outliers foram analisados com boxplot e IQR e mantidos.
+- **Nova variável:** `indice_calor_umidade = Temperature * Humidity`.
+- **Divisão:** 80/20, com `stratify=y` e `random_state=42`.
+- **Escalonamento:** `StandardScaler` somente no KNN.
+- **Modelos:** KNN (K = 3, 5 e 7) e Árvore de Decisão (`max_depth` = 3, 5 e sem limite).
 
-### 5. Análise exploratória
-- Criar no mínimo 3 gráficos.
+## Resultados
 
-### 6. *Feature Engineering*
-- Criar uma nova variável numérica.
+| Melhor configuração | Acurácia no teste |
+|---|---|
+| KNN (K=3) | 99,27% |
+| Árvore de Decisão (profundidade 3) | 98,83% |
 
-### 7. Separação das variáveis
-- `X`: variáveis preditoras.
-- `y`: variável alvo.
+O modelo escolhido foi o **KNN com K=3**. A diferença para a Árvore é pequena. A Árvore sem limite apresentou sinal de overfitting leve (100% no treino e 98,78% no teste).
 
-### 8. Divisão dos dados
-- **80%** para treino.
-- **20%** para teste.
+## Estrutura
+```
+├── data/raw/occupancy_completo.csv
+├── notebooks/predisense.ipynb
+├── requirements.txt
+└── README.md
+```
 
-### 9. Escalonamento
-- Aplicar `StandardScaler` **somente no KNN**.
-- Ajustar o escalonador no treino (`fit_transform`) e apenas aplicá-lo no teste (`transform`).
+## Como executar
+No Windows, com Git Bash e Python instalado:
+```bash
+git clone https://github.com/FernandaBarrosLinhares/PrediSense-Detec-o-Inteligente-de-Ocupa-o-com-Machine-Learning.git
+cd PrediSense-Detec-o-Inteligente-de-Ocupa-o-com-Machine-Learning
+python -m venv .venv
+source .venv/Scripts/activate
+pip install -r requirements.txt
+```
+Abra `notebooks/predisense.ipynb` no VS Code (com as extensões Python e Jupyter), selecione o kernel do `.venv` e clique em **Run All**.
 
-### 10. Modelagem
-Treinar e testar dois modelos:
-- **KNN** (*K-Nearest Neighbors*)
-- **Árvore de Decisão**
+## Limitações e melhorias
+- Os hiperparâmetros foram comparados no conjunto de teste, e leituras próximas no tempo podem estar no treino e no teste. A acurácia pode estar otimista.
+- Usar validação cruzada adequada à ordem temporal.
+- Avaliar o modelo em um período separado.
+- Analisar precisão, recall e matriz de confusão, pois as classes são desbalanceadas.
 
-### 11. Ajuste de hiperparâmetros
-- Ajustar os hiperparâmetros dos dois modelos.
-- Comparar as acurácias.
-
-### 12. Análise de *overfitting*
-- Comparar as acurácias de treino e teste.
-- Uma acurácia de treino muito maior que a de teste indica *overfitting*.
-
-### 13. Escolha do modelo
-- Escolher o melhor modelo com base nos dados de teste.
-
-
+## Autora
+Fernanda Barros Linhares
